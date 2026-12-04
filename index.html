@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="记录旅途照片与足迹的公开地图相册" />
+    <title>足迹地图 · Travel Atlas</title>
+    <link rel="preconnect" href="https://unpkg.com" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ3CLYyTq6wF0r8FQq5X3vL3H2Q7w8=" crossorigin="" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="足迹地图首页">
+        <span class="brand-mark">✦</span>
+        <span><strong>足迹地图</strong><small>TRAVEL ATLAS</small></span>
+      </a>
+      <div class="top-actions">
+        <button class="button button-ghost" id="importButton" type="button">导入数据</button>
+        <button class="button button-primary" id="addButton" type="button">＋ 添加足迹</button>
+        <input id="importInput" type="file" accept="application/json" hidden />
+      </div>
+    </header>
+
+    <main id="top" class="shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">MY TRAVEL ARCHIVE</p>
+          <h1>把走过的地方，<em>留在地图上。</em></h1>
+          <p class="hero-copy">一张地图，记录你去过的城市、拍下的照片，以及旅途中想留下的每个瞬间。</p>
+        </div>
+        <div class="hero-stat"><strong id="heroCount">0</strong><span>个足迹</span></div>
+      </section>
+
+      <section class="map-card" aria-label="足迹地图">
+        <div class="map-toolbar">
+          <div class="search-wrap">
+            <label for="placeSearch">搜索城市或地点</label>
+            <div class="search-row">
+              <input id="placeSearch" type="search" placeholder="例如：杭州 / 成都 / 厦门" autocomplete="off" />
+              <button class="button button-dark" id="searchButton" type="button">搜索</button>
+            </div>
+            <div id="searchResults" class="search-results" role="listbox" aria-label="搜索结果"></div>
+          </div>
+          <div class="map-hint"><span class="hint-dot"></span>点击地图任意位置，快速创建足迹</div>
+        </div>
+        <div id="map"></div>
+        <div class="map-footer"><span>© OpenStreetMap contributors</span><span id="mapStatus">地图已就绪</span></div>
+      </section>
+
+      <section class="archive-section">
+        <div class="section-heading">
+          <div><p class="eyebrow">YOUR ARCHIVE</p><h2>旅途记录</h2></div>
+          <div class="section-tools"><span id="archiveCount">0 个地点</span><button class="text-button" id="exportButton" type="button">导出 GitHub 数据包 ↗</button></div>
+        </div>
+        <div id="emptyState" class="empty-state"><div class="empty-icon">◌</div><h3>从第一个足迹开始</h3><p>点击地图或添加足迹，把一张照片和一段旅程放到这里。</p><button class="button button-primary" id="emptyAddButton" type="button">添加第一个足迹</button></div>
+        <div id="archiveGrid" class="archive-grid" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <dialog id="entryDialog" class="entry-dialog">
+      <form method="dialog" id="entryForm" class="entry-form">
+        <div class="dialog-head"><div><p class="eyebrow">NEW MEMORY</p><h2 id="dialogTitle">添加足迹</h2></div><button class="icon-button" value="cancel" aria-label="关闭">×</button></div>
+        <div class="form-grid">
+          <label>地点名称<input id="entryName" name="name" type="text" required placeholder="例如：杭州西湖" /></label>
+          <label>日期<input id="entryDate" name="date" type="date" required /></label>
+          <label class="full">照片<input id="entryPhotos" name="photos" type="file" accept="image/*" multiple /></label>
+          <div class="photo-preview full" id="photoPreview"><span>可选择多张照片，照片会随导出数据包一起保存</span></div>
+          <label class="full">位置<div class="coord-row"><input id="entryLat" name="lat" type="number" step="any" required placeholder="纬度" /><input id="entryLng" name="lng" type="number" step="any" required placeholder="经度" /><button class="button button-ghost" id="pickOnMap" type="button">在地图上选点</button></div></label>
+        </div>
+        <p class="privacy-note">公开分享提示：发布到 GitHub Pages 后，导出的照片和地点会成为公开内容。</p>
+        <div class="dialog-actions"><button class="button button-ghost" value="cancel">取消</button><button class="button button-primary" id="saveEntry" value="default">保存足迹</button></div>
+      </form>
+    </dialog>
+
+    <template id="cardTemplate"><article class="archive-card"><div class="card-photo"><img alt="" /><span class="photo-count"></span></div><div class="card-body"><div class="card-meta"><span class="card-date"></span><button class="delete-button" type="button" aria-label="删除足迹">删除</button></div><h3 class="card-name"></h3><p class="card-coords"></p></div></article></template>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="app.js" type="module"></script>
+  </body>
+</html>
