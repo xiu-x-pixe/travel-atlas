@@ -17,7 +17,7 @@
         <span><strong>足迹地图</strong><small>TRAVEL ATLAS</small></span>
       </a>
       <div class="top-actions">
-        <button class="button button-ghost" id="importButton" type="button">导入数据</button>
+        <button class="button button-ghost" id="importButton" type="button">打开备份</button>
         <button class="button button-primary" id="addButton" type="button">＋ 添加足迹</button>
         <input id="importInput" type="file" accept="application/json" hidden />
       </div>
@@ -61,7 +61,7 @@
       <section class="archive-section">
         <div class="section-heading">
           <div><p class="eyebrow">YOUR ARCHIVE</p><h2>旅途记录</h2></div>
-          <div class="section-tools"><span id="archiveCount">0 个地点</span><button class="text-button" id="exportButton" type="button">导出 GitHub 数据包 ↗</button></div>
+          <div class="section-tools"><span id="archiveCount">0 个地点</span><button class="text-button" id="exportButton" type="button">保存备份到本地 ↗</button></div>
         </div>
         <div id="emptyState" class="empty-state"><div class="empty-icon">⌖</div><h3>从第一个足迹开始</h3><p>双击地图或添加足迹，把一张照片和一段旅程放到这里。</p><button class="button button-primary" id="emptyAddButton" type="button">添加第一个足迹</button></div>
         <div id="archiveGrid" class="archive-grid" aria-live="polite"></div>
@@ -83,7 +83,7 @@
           <div class="photo-preview full" id="photoPreview"><span>可选择多张照片，照片会随导出数据包一起保存</span></div>
           <label class="full">位置<div class="coord-row"><input id="entryLat" name="lat" type="number" step="any" required placeholder="纬度" /><input id="entryLng" name="lng" type="number" step="any" required placeholder="经度" /><button class="button button-ghost" id="pickOnMap" type="button">在地图上选点</button></div></label>
         </div>
-        <p class="privacy-note">公开分享提示：发布到 GitHub Pages 后，导出的照片和地点会成为公开内容。</p>
+        <p class="privacy-note">足迹和照片保存在当前浏览器中。请定期保存本地备份；更换浏览器后可打开备份恢复。</p>
         <p id="saveError" role="alert" hidden style="color:#ad4444; margin: 0 0 12px;"></p>
         <div class="dialog-actions"><button class="button button-ghost" id="cancelEntry" type="button">取消</button><button class="button button-primary" id="saveEntry" type="submit">保存足迹</button></div>
       </form>

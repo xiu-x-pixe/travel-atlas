@@ -734,7 +734,24 @@ $('searchButton').addEventListener('click', searchPlaces);
 $('placeSearch').addEventListener('keydown', event => { if (event.key === 'Enter') searchPlaces(); });
 
 function download(name, content, type) { const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([content], { type })); link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 500); }
-$('exportButton').addEventListener('click', () => { const payload = JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), entries: state.entries }, null, 2); download('data.json', payload, 'application/json'); toast('已导出 data.json'); });
+$('exportButton').addEventListener('click', async () => {
+  if (!storageReady) return toast('本地数据尚未就绪，请稍后再试');
+  const payload = JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), entries: state.entries }, null, 2);
+  if (typeof window.showSaveFilePicker === 'function') {
+    try {
+      const handle = await window.showSaveFilePicker({ suggestedName: '足迹地图备份.json', types: [{ description: '足迹地图备份', accept: { 'application/json': ['.json'] } }] });
+      const writable = await handle.createWritable();
+      await writable.write(payload);
+      await writable.close();
+      toast('备份已保存到所选位置');
+    } catch (error) {
+      if (error.name !== 'AbortError') toast('备份保存失败，请重试');
+    }
+  } else {
+    download('足迹地图备份.json', payload, 'application/json');
+    toast('备份已开始下载，请在浏览器下载记录中查看');
+  }
+});
 $('importButton').addEventListener('click', () => $('importInput').click());
 $('importInput').addEventListener('change', async event => {
   const file = event.target.files?.[0];
@@ -744,6 +761,7 @@ $('importInput').addEventListener('change', async event => {
     if (!Array.isArray(parsed.entries)) throw new Error('invalid');
     const valid = parsed.entries.filter(entry => entry && typeof entry.name === 'string' && entry.name.trim() && Number.isFinite(Number(entry.lat)) && Number.isFinite(Number(entry.lng)));
     if (valid.length !== parsed.entries.length) throw new Error('invalid');
+    if (state.entries.length && !window.confirm(`打开备份将替换当前浏览器中的 ${state.entries.length} 条足迹，是否继续？建议先保存当前备份。`)) { event.target.value = ''; return; }
     const entries = valid.map(entry => ({ ...entry, id: entry.id || createEntryId(), lat: Number(entry.lat), lng: Number(entry.lng), photos: Array.isArray(entry.photos) ? entry.photos : [] }));
     await saveEntries(entries);
     toast(`已导入 ${state.entries.length} 条足迹`);
